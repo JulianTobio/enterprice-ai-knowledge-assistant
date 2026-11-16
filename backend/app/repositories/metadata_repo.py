@@ -2,6 +2,7 @@ from typing import List
 
 from app.repositories.metadata_base import MetadataBase
 from app.models.file_metadata import FileMetadata, FileMetadataCreate, FileMetadataUpdate
+from app.errors.repository_errors import EntityNotFoundError
 from sqlalchemy.orm import Session
 import app.models.db_models as models
 
@@ -21,6 +22,9 @@ class MetadataRepository(MetadataBase):
     def get_file_metadata(self, id: int) -> FileMetadata:
         
         metadata = self.db.query(models.FileMetadata).filter(models.FileMetadata.id == id).first()
+
+        if (metadata is None):
+            raise EntityNotFoundError()
         
         return metadata
 
@@ -36,7 +40,7 @@ class MetadataRepository(MetadataBase):
         db_metadata = self.db.query(models.FileMetadata).filter(models.FileMetadata.id == id).first()
 
         if db_metadata is None:
-            raise ValueError(f"Item with ID {id} not found")
+            raise EntityNotFoundError()
 
         update_metadata = updated_metadata.model_dump(exclude_unset=True)
         for key, value in update_metadata.items():

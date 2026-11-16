@@ -1,4 +1,5 @@
 from fastapi import APIRouter, File, UploadFile, status, Depends
+from fastapi.responses import FileResponse
 from app.dependencies import get_file_service, get_queue_service
 from app.models.file_list_response import FileListResponse
 from app.services.file_service import FileService
@@ -16,6 +17,20 @@ async def upload_document(
     file_metadata = await service.save_file(file)
     queue.queue_file_embedding(file_metadata)
     return file_metadata
+
+@router.post("/download", status_code=status.HTTP_200_OK, response_model=None)
+async def download_document(
+    file_id: int,
+    service: FileService = Depends(get_file_service)
+):
+    metadata = await service.get_file(file_id=file_id)
+    
+    return FileResponse(
+        path=metadata.path,
+        media_type="application/pdf",
+        filename=metadata.file_name
+    )
+    
 
 @router.get("/", status_code=status.HTTP_200_OK, response_model=FileListResponse)
 async def list_documents(

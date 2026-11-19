@@ -1,6 +1,6 @@
 from pypdf import PdfReader
 
-def chunk_pdf(file_path: str, file_name:str, file_id: int, chunk_size: int=1000, chunk_overlap: int=200):
+def chunk_pdf(file_path: str, file_name:str, file_id: int, chunk_size: int=400, chunk_overlap: int=80):
     reader = PdfReader(file_path)
     chunks = []
     text_buffer = ""

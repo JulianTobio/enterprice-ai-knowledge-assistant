@@ -18,7 +18,7 @@ async def upload_document(
     queue.queue_file_embedding(file_metadata)
     return file_metadata
 
-@router.post("/download", status_code=status.HTTP_200_OK, response_model=None)
+@router.get("/download", status_code=status.HTTP_200_OK, response_model=None)
 async def download_document(
     file_id: int,
     service: FileService = Depends(get_file_service)

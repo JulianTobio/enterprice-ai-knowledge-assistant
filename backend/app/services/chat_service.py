@@ -28,7 +28,7 @@ class ChatService:
             prompt_embedding = await self.llm_repository.embed(input=[prompt])
 
             # Search ChromaDB for the closest vector matches
-            vector_results = self.vector_collection.query(query_embeddings=[prompt_embedding][0], n_results=3)
+            vector_results = self.vector_collection.query(query_embeddings=[prompt_embedding][0], n_results=5)
 
             # Create contexts from the matching documents
             context_text = ""
@@ -38,6 +38,7 @@ class ChatService:
                 context_text += f"Documento {idx + 1} (fuente: {vector_results['metadatas'][0][idx]['source']}, pagina: {vector_results['metadatas'][0][idx]['page']}): [{doc}]\n" 
                 sources.append(SourceMetadata(
                      file=vector_results['metadatas'][0][idx]['source'],
+                     file_id=vector_results['metadatas'][0][idx]['file_id'],
                      page=vector_results['metadatas'][0][idx]['page'],
                      quote=vector_results['documents'][0][idx]
                 ));

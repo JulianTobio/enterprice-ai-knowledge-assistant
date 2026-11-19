@@ -2,24 +2,40 @@
 
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import { Box, Button, Chip, Divider, LinearProgress, Stack, styled, Typography } from "@mui/material";
-import { loadDocuments, uploadDocument } from './actions';
-import { useEffect, useState } from 'react';
-import { IRagDocument } from '@/interfaces/IRagDocument';
+import { useEffect } from 'react';
 import Image from 'next/image';
 import { Refresh } from '@mui/icons-material';
+import { useDownloadDocument, useLoadDocuments, useUploadDocument } from '@/hooks/documentsHooks';
 
 export default function Documents() {
 
-  const [ documents, setDocuemtns ] = useState<IRagDocument []>([]);
-  const [ loading, setLoading ] = useState<boolean>(true);
+  const { loadDocuments, isLoading: loading, data: documents } = useLoadDocuments();
+  const { downloadDocument, data: documentBlob } = useDownloadDocument();
+  const { uploadDocument, data: newDocument, isLoading: uploading } = useUploadDocument();
   
   useEffect(() => {
-    (async () => {
-      const docs = await loadDocuments();
-      setDocuemtns(docs);
-      setLoading(false);
-    })();
+    loadDocuments();
   }, []);
+
+  useEffect(() => {
+    if (documentBlob) {
+      const objectUrl = URL.createObjectURL(documentBlob);
+
+      // Open in a new tab
+      const newTab = window.open(objectUrl, '_blank');
+
+      // Clean up memory after the tab loads
+      if (newTab) {
+        newTab.onload = () => URL.revokeObjectURL(objectUrl);
+      }
+    }
+  }, [documentBlob]);
+
+  useEffect(() => {
+    if (newDocument) {
+      loadDocuments();
+    }
+  }, [newDocument]);
 
   const VisuallyHiddenInput = styled('input')({
     clipPath: 'inset(50%)',
@@ -33,18 +49,18 @@ export default function Documents() {
   });
 
   const refresh = async () => {
-    setLoading(true);
-    const docs = await loadDocuments();
-    setDocuemtns(docs);
-    setLoading(false);
+    loadDocuments();
   }
 
-  const handleFileUpload = async (files: FileList | null) => {
-    if (files && files.length > 0) {
-      setLoading(true);
-      const newDocument = await uploadDocument(files);
-      setDocuemtns([...documents, newDocument]);
-      setLoading(false);
+  const handleFileUpload = (files: FileList | null) => {
+    if (files) {
+      uploadDocument(files);
+    }
+  }
+
+  const handleOpenFile = (file_id: number) => {
+    if (file_id > 0) {
+      downloadDocument(file_id);
     }
   }
 
@@ -74,7 +90,7 @@ export default function Documents() {
         </Button>
       </Box>
 
-      { loading ? 
+      { loading || uploading ? 
       
         <LinearProgress sx={{ marginTop: 0.5 }} aria-label="Loading…" />
 
@@ -89,7 +105,7 @@ export default function Documents() {
           spacing={1}
           >
 
-          {documents.map((document, idx) => (
+          {documents?.map((document, idx) => (
             
             <Box key={`document-${idx}`} sx={{ display: 'flex', alignItems: 'center', padding: 1}}>
 
@@ -109,6 +125,7 @@ export default function Documents() {
               
               </Box>
 
+              <Button sx={{ ml: 1 }} onClick={() => handleOpenFile(document.id) }>View</Button>
 
             </Box>
 

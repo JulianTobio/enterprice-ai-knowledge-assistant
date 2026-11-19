@@ -2,7 +2,7 @@
 
 import { IRagDocument } from "@/interfaces/IRagDocument";
 
-export async function loadDocuments(): Promise<IRagDocument []> {
+export async function loadFiles(): Promise<IRagDocument []> {
   const response = await fetch(`${process.env.CHAT_API_URL}/api/files/`, {
     method: 'GET'
   });
@@ -15,7 +15,7 @@ export async function loadDocuments(): Promise<IRagDocument []> {
   return data.files;
 }
 
-export async function uploadDocument(files: FileList): Promise<IRagDocument> {
+export async function uploadFile(files: FileList): Promise<IRagDocument> {
   
   if (files.length === 0) {
     throw new Error(`Theres no file to upload.`);
@@ -36,4 +36,16 @@ export async function uploadDocument(files: FileList): Promise<IRagDocument> {
   const data = await response.json();
   
   return data;
+}
+
+export async function downloadFile(file_id: number): Promise<Blob> {
+  
+  const response = await fetch(`${process.env.CHAT_API_URL}/api/files/download?file_id=${file_id}`);
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const arrayBuffer = await response.arrayBuffer();
+  return new Blob([arrayBuffer], { type: 'application/pdf' });
 }

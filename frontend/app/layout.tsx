@@ -4,7 +4,7 @@ import { Roboto } from 'next/font/google';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import theme from '../src/theme';
-import AppBar from "../components/appbar";
+import AppBar from "../components/appBar";
 
 const roboto = Roboto({
   weight: ['300', '400', '500', '700'],

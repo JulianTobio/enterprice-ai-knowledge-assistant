@@ -1,12 +1,12 @@
 'use client'
 import { Box, Button, ButtonGroup, Menu, MenuItem, Stack, TextField } from "@mui/material";
-import { Send, Settings } from '@mui/icons-material';
+import { Settings } from '@mui/icons-material';
 import { SubmitEvent, useEffect, useState } from 'react';
 import { IAssistanceQuery } from "@/interfaces/IAssistanceQuery";
-import { IAssistanceResponse } from "@/interfaces/IAssistanceResponse";
-import { sendRequest } from "./actions";
-import ChatCard from "@/components/chat/chat-card";
-import ChatCardSkeleton from "@/components/chat/chat-card-skeleton";
+import { IAssistanceResponse } from "@/interfaces/IAssistantResponse";
+import ChatCard from "@/components/chat/chatCard";
+import ChatCardSkeleton from "@/components/chat/chatCardSkeleton";
+import { useSendRequest } from "@/hooks/chatHooks";
 
 interface IUserQuery {
   query: IAssistanceQuery,
@@ -16,24 +16,23 @@ interface IUserQuery {
 export default function Home() {
 
   const [ queries, setQueries ] = useState<IUserQuery []>([]);
-  const [ currentQuery, setCurrentQuery ] = useState<IAssistanceQuery | undefined>(undefined);
   const [ searchAnchorEl, setSearchAnchorEl ] = useState<null | HTMLElement>(null);
   const [ ragSearch, setRagSearch ] = useState<boolean>(false);
+  const { sendRequest, isLoading: processingRequest, data: response, request } = useSendRequest();
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault(); // Prevents page reload
+    // Prevents page reload
+    event.preventDefault();
     
     // Access form data safely via currentTarget
     const formData = new FormData(event.currentTarget);
     const query = formData.get('query')?.toString();
 
     if (query) {
-      
-      setCurrentQuery({
-          conntent: query,
-          rag: ragSearch
+      sendRequest({
+        conntent: query,
+        rag: ragSearch
       });
-
       event.target.reset();
     }
   };
@@ -43,22 +42,21 @@ export default function Home() {
     setSearchAnchorEl(null);
   }
 
-  useEffect((() => {
-    (async () => {
-      if (currentQuery) {
-        
-        const response = await sendRequest(currentQuery);
-        
-        setQueries([...queries, {
-          query: currentQuery,
-          response
-        }]);
-        setCurrentQuery(undefined);
-      }
-    })();
-  }), [currentQuery, queries]);
+  const addUserQuery = (requestResponse: IAssistanceResponse) => {
+    if (request) {
+      setQueries([...queries, {
+        query: request,
+        response: requestResponse
+      }]);
+    }
+  };
 
-  const processingRequest = currentQuery !== undefined;
+  useEffect(() => {
+    if (response) {
+      addUserQuery(response);
+    }
+  }, [response]);
+
   const searchMenuOpen = Boolean(searchAnchorEl);
 
   return (
@@ -127,10 +125,10 @@ export default function Home() {
       </Box>
       
 
-      { processingRequest &&
+      { processingRequest && request &&
         
         <Box sx={{ marginBottom: 2 }}>
-          <ChatCardSkeleton request={currentQuery.conntent} />
+          <ChatCardSkeleton request={request.conntent} />
         </Box>
       
       }

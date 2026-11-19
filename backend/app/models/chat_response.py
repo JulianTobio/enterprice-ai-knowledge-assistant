@@ -2,6 +2,7 @@ from pydantic import BaseModel
 
 class SourceMetadata(BaseModel):
     file: str
+    file_id: int
     page: int
     quote: str
 

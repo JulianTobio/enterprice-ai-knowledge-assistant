@@ -1,7 +1,7 @@
 from typing import Sequence
 from shared.repositories.llm_base import BaseLLMRepository
 from ollama import Client
-from app.models.llm_chat_response import LLMChatResponse
+from shared.entities.chat import ChatResponse
 from app.core.config import OLLAMA_BASE_URL, LLM_MODEL_NAME, EMBED_MODEL_NAME
 
 class OllamaRepository(BaseLLMRepository):
@@ -10,7 +10,7 @@ class OllamaRepository(BaseLLMRepository):
         self.embed_model = EMBED_MODEL_NAME
         self.client = Client(host=OLLAMA_BASE_URL)
 
-    async def generate(self, prompt: str, system_prompt: str = None, **kwargs) -> LLMChatResponse:
+    async def generate(self, prompt: str, system_prompt: str = None, **kwargs) -> ChatResponse:
         # Prepare messages for the Ollama chat
         messages = []
         
@@ -25,7 +25,7 @@ class OllamaRepository(BaseLLMRepository):
             options={"temperature": kwargs.get("temperature", 0.7)}
             )
         
-        return LLMChatResponse(
+        return ChatResponse(
             message_content=response['message']['content'],
             message_role=response['message']['role'],
             model=self.llm_model

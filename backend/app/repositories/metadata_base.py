@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import List
-from app.models.file_metadata import FileMetadata, FileMetadataCreate, FileMetadataUpdate
+from app.entities.file_metadata import FileMetadata, FileMetadataCreate, FileMetadataUpdate
 
 class MetadataBase(ABC):
     @abstractmethod

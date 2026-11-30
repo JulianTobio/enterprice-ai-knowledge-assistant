@@ -1,8 +1,8 @@
 import os
 from app.core.config import DOCUMENTS_PATH
-from fastapi import UploadFile, HTTPException, status
+from fastapi import UploadFile
 from app.repositories.metadata_base import MetadataBase
-from app.models.file_metadata import FileMetadataCreate, FileMetadata, FileMetadataUpdate
+from app.entities.file_metadata import FileMetadata, FileMetadataCreate, FileMetadataUpdate
 from app.errors.file_errors import FileExtensionNotAllowedError, FileTooLargeError, FileNotFoundError
 
 ALLOWED_EXTENSIONS = {".pdf"}

@@ -9,7 +9,7 @@ class MetadataStatus(Enum):
 
 class MetadataApi:
     def __init__(self, file_id: int):
-        self.api_endpoint = f"{METADATA_API_URL}api/files/{file_id}/status"
+        self.api_endpoint = f"{METADATA_API_URL}api/files/file/{file_id}"
         self.headers = {"Content-Type": "application/json"}
 
     def set_status(self, status: MetadataStatus):

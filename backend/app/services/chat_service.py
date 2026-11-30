@@ -1,6 +1,6 @@
 from shared.repositories.llm_base import BaseLLMRepository
 from chromadb import Collection
-from app.models.chat_response import ChatResponse, ChatRagResponse, SourceMetadata
+from shared.entities.chat import ChatResponse, ChatRagResponse, SourceMetadata
 
 class ChatService:
     def __init__(self, llm_repository: BaseLLMRepository, chroma_collection: Collection):
@@ -13,11 +13,7 @@ class ChatService:
         system_prompt = "Eres un asistente de IA que responde a las preguntas de los usuarios de manera clara y concisa."
         
         # Use the LLM repository to generate a response based on the prompt
-        response = await self.llm_repository.generate(prompt, system_prompt=system_prompt)
-        return ChatResponse(
-             message=response.message_content,
-             model=response.model
-        )
+        return await self.llm_repository.generate(prompt, system_prompt=system_prompt)
 
     async def rag_chat(self, prompt: str) -> ChatRagResponse:
             
@@ -50,7 +46,8 @@ class ChatService:
             response = await self.llm_repository.generate(prompt, system_prompt=system_prompt)
             
             return ChatRagResponse(
-                 message=response.message_content,
-                 model=response.model,
-                 sources=sources
-            )
+                    message_content=response.message_content,
+                    message_role=response.message_role,
+                    model=response.model,
+                    sources=sources
+                )

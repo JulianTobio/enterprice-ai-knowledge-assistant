@@ -4,3 +4,6 @@ class RepositoryError(Exception):
 
 class EntityNotFoundError(RepositoryError):
     pass
+
+class CreateEntityError(RepositoryError):
+    pass

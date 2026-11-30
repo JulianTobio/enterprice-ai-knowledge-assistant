@@ -1,7 +1,7 @@
 from typing import List
 
 from app.repositories.metadata_base import MetadataBase
-from app.models.file_metadata import FileMetadata, FileMetadataCreate, FileMetadataUpdate
+from app.entities.file_metadata import FileMetadata, FileMetadataCreate, FileMetadataUpdate
 from app.errors.repository_errors import EntityNotFoundError
 from sqlalchemy.orm import Session
 import app.models.db_models as models
@@ -12,7 +12,7 @@ class MetadataRepository(MetadataBase):
 
     def create_metadata(self, metadata: FileMetadataCreate) -> FileMetadata:
         
-        db_metadata = models.FileMetadata(**metadata.model_dump())
+        db_metadata = models.FileMetadata(**metadata.to_dict())
         self.db.add(db_metadata)
         self.db.commit()
         self.db.refresh(db_metadata)
@@ -42,9 +42,10 @@ class MetadataRepository(MetadataBase):
         if db_metadata is None:
             raise EntityNotFoundError()
 
-        update_metadata = updated_metadata.model_dump(exclude_unset=True)
+        update_metadata = updated_metadata.to_dict()
         for key, value in update_metadata.items():
-            setattr(db_metadata, key, value)
+            if value:
+                setattr(db_metadata, key, value)
         
         self.db.commit()
         self.db.refresh(db_metadata)

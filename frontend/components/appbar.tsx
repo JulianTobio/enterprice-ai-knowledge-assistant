@@ -4,6 +4,8 @@ import { AppBar, IconButton, Toolbar, Typography, Box, Drawer, List, ListItem, L
 import MenuIcon from '@mui/icons-material/Menu'
 import { useState } from 'react';
 import { Close, Folder, Home } from '@mui/icons-material';
+import AppBarLogin from './users/appBarLogin';
+import Link from 'next/link';
 
 export default function MenuAppBar() {
 
@@ -17,8 +19,8 @@ export default function MenuAppBar() {
 
   return (
     <Box sx={{ display: 'flex' }}>
-      <AppBar position="static" sx={{ marginLeft: `${open ? drawerWidth : 0}px` }}>
-          <Toolbar>
+      <AppBar position="static">
+          <Toolbar sx={{ marginLeft: `${open ? drawerWidth : 0}px` }}>
 
             {!open &&
 
@@ -36,6 +38,10 @@ export default function MenuAppBar() {
             }
 
             <Typography variant="h5" color='primary.contrastText'>Enterprice AI Knowledge Assistant</Typography>
+
+            <Box sx={{ marginLeft: 'auto' }}>
+              <AppBarLogin />
+            </Box>
           </Toolbar>
       </AppBar>
 
@@ -57,7 +63,7 @@ export default function MenuAppBar() {
           </Box>
           <List>
             <ListItem key="Home" disablePadding>
-              <ListItemButton href='/'>
+              <ListItemButton component={Link} href='/' onClick={toggleDrawer(false)}>
                 <ListItemIcon>
                   <Home />
                 </ListItemIcon>
@@ -65,7 +71,7 @@ export default function MenuAppBar() {
               </ListItemButton>
             </ListItem>
             <ListItem key="Documents" disablePadding>
-              <ListItemButton href='/documents'>
+              <ListItemButton component={Link} href='/documents' onClick={toggleDrawer(false)}>
                 <ListItemIcon>
                   <Folder />
                 </ListItemIcon>

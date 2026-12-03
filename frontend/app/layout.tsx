@@ -5,6 +5,8 @@ import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import theme from '../src/theme';
 import AppBar from "../components/appBar";
+import { AuthProvider } from "@/context/authContext";
+import { SnackbarProvider } from "@/context/snackbarContext";
 
 const roboto = Roboto({
   weight: ['300', '400', '500', '700'],
@@ -24,10 +26,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
           <ThemeProvider theme={theme}>
             <CssBaseline />
-            <AppBar />
-            <main>
-              {children}
-            </main>
+            <AuthProvider>
+              <SnackbarProvider>
+              <AppBar />
+              <main>
+                {children}
+              </main>
+              </SnackbarProvider>
+            </AuthProvider>
           </ThemeProvider>
         </AppRouterCacheProvider>
        </body>

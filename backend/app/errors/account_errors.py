@@ -20,5 +20,8 @@ class InvalidPasswordError(AccountError):
 class InvalidAccessTokenError(AccountError):
     pass
 
+class InvalidRefreshTokenError(AccountError):
+    pass
+
 class AccessTokenError(AccountError):
     pass

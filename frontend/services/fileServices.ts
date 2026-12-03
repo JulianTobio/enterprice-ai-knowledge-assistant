@@ -15,7 +15,7 @@ export async function loadFiles(): Promise<IRagDocument []> {
   return data.files;
 }
 
-export async function uploadFile(files: FileList): Promise<IRagDocument> {
+export async function uploadFile(files: FileList, token: string): Promise<IRagDocument> {
   
   if (files.length === 0) {
     throw new Error(`Theres no file to upload.`);
@@ -26,6 +26,9 @@ export async function uploadFile(files: FileList): Promise<IRagDocument> {
   
   const response = await fetch(`${process.env.CHAT_API_URL}/api/files/upload`, {
     method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`
+    },
     body: formData
   });
 
@@ -38,9 +41,13 @@ export async function uploadFile(files: FileList): Promise<IRagDocument> {
   return data;
 }
 
-export async function downloadFile(file_id: number): Promise<Blob> {
+export async function downloadFile(file_id: number, token: string): Promise<Blob> {
   
-  const response = await fetch(`${process.env.CHAT_API_URL}/api/files/download?file_id=${file_id}`);
+  const response = await fetch(`${process.env.CHAT_API_URL}/api/files/download?file_id=${file_id}`, {
+    headers: {
+      'Authorization': `Bearer ${token}`
+    }
+  });
 
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);

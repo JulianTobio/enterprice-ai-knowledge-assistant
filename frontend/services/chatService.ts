@@ -3,20 +3,21 @@
 import { IAssistanceQuery } from "@/interfaces/IAssistanceQuery";
 import { IAssistantResponse } from "@/interfaces/IAssistantResponse";
 
-export async function sendRequest(request: IAssistanceQuery): Promise<IAssistantResponse> {
+export async function sendRequest(request: IAssistanceQuery, token: string): Promise<IAssistantResponse> {
   if (request.rag) {
-    return sendRagRequest(request);
+    return sendRagRequest(request, token);
   } else {
-    return sendChatRequest(request);
+    return sendChatRequest(request, token);
   }
 }
 
-async function sendChatRequest(request: IAssistanceQuery): Promise<IAssistantResponse> {
+async function sendChatRequest(request: IAssistanceQuery, token: string): Promise<IAssistantResponse> {
   
   const response = await fetch(`${process.env.CHAT_API_URL}/api/chat`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
     },
     body: JSON.stringify({
       message: request.conntent
@@ -35,12 +36,13 @@ async function sendChatRequest(request: IAssistanceQuery): Promise<IAssistantRes
   };
 }
 
-async function sendRagRequest(request: IAssistanceQuery): Promise<IAssistantResponse> {
+async function sendRagRequest(request: IAssistanceQuery, token: string): Promise<IAssistantResponse> {
   
   const response = await fetch(`${process.env.CHAT_API_URL}/api/chat/rag`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
     },
     body: JSON.stringify({
       message: request.conntent

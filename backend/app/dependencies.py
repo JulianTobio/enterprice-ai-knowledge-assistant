@@ -10,13 +10,14 @@ from app.services.accounts_service import AccountsService
 from app.services.roles_service import RolesService
 from app.services.token_service import TokenService
 from app.services.user_roles_service import UserRolesService
+from app.services.refresh_token_service import RefreshTokenService
 from app.repositories.metadata_base import MetadataBase
 from app.repositories.metadata_repo import MetadataRepository
 from app.repositories.accounts_repo import AccountsRepository
 from app.repositories.roles_repo import RolesRepository
 from app.repositories.user_roles_repo import UserRolesRepository
 from app.db.database import get_db
-from app.db.redis import get_queue
+from app.db.redis import get_queue, get_redis
 
 from shared.repositories.llm_base import BaseLLMRepository
 from shared.dependencies import get_llm_repository
@@ -42,6 +43,13 @@ def get_metadata_repository(session: Session = Depends(get_db)) -> MetadataBase:
 
 def get_queue_service(db_queue: Queue = Depends(get_queue)) -> QueueService:
     return QueueService(queue=db_queue)
+
+def get_refresh_token_service(redis_db = Depends(get_redis)) -> RefreshTokenService:
+    """
+    Dependency to get the refresh token service instance.
+    It depends on the Redis database connection.
+    """
+    return RefreshTokenService(db=redis_db)
 
 def get_file_service(metadata_repo: MetadataBase = Depends(get_metadata_repository)) -> "FileService":
     """

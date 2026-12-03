@@ -6,12 +6,15 @@ import { useEffect } from 'react';
 import Image from 'next/image';
 import { Refresh } from '@mui/icons-material';
 import { useDownloadDocument, useLoadDocuments, useUploadDocument } from '@/hooks/documentsHooks';
+import { useAuth } from '@/context/authContext'; 
 
 export default function Documents() {
 
   const { loadDocuments, isLoading: loading, data: documents } = useLoadDocuments();
   const { downloadDocument, data: documentBlob } = useDownloadDocument();
   const { uploadDocument, data: newDocument, isLoading: uploading } = useUploadDocument();
+  const { usuario, isAdmin } = useAuth();
+
   
   useEffect(() => {
     loadDocuments();
@@ -71,23 +74,30 @@ export default function Documents() {
         <Typography sx={{ color: 'primary.contrastText' }} variant="h6">Documentos</Typography>
         <Button
           variant="contained"
+          disableElevation
           sx={{ minWidth: '3rem', marginLeft: 'auto', padding: '8px', '& > span': { margin: 0 } }}
           size='medium'
           onClick={refresh}
           startIcon={ <Refresh  /> } />
-        <Button
-          component="label"
-          role={undefined}
-          variant="contained"
-          startIcon={ <DriveFolderUploadIcon  /> }
-          sx={{ minWidth: '3rem', ml: 1, padding: '8px', '& > span': { margin: 0 } }}
-          size='medium'
-        >
-          <VisuallyHiddenInput
-            type="file"
-            onChange={(event) => handleFileUpload(event.target.files)}
-          />
-        </Button>
+
+        { isAdmin &&
+
+          <Button
+            component="label"
+            role={undefined}
+            variant="contained"
+            disableElevation
+            startIcon={ <DriveFolderUploadIcon  /> }
+            sx={{ minWidth: '3rem', ml: 1, padding: '8px', '& > span': { margin: 0 } }}
+            size='medium'
+          >
+            <VisuallyHiddenInput
+              type="file"
+              onChange={(event) => handleFileUpload(event.target.files)}
+            />
+          </Button>
+
+        }
       </Box>
 
       { loading || uploading ? 
@@ -113,19 +123,27 @@ export default function Documents() {
 
               <Typography sx={{ ml: 1 }} variant="subtitle1">{document.file_name}</Typography>
 
-              <Box sx={{ marginLeft: 'auto' }}>
+              { isAdmin &&
 
-                { document.status === 'UPLOADED' && <Chip label="Cargado" color="primary" variant="outlined" /> }
+                <Box sx={{ marginLeft: 'auto' }}>
 
-                { document.status === 'PROCESSED' && <Chip label="Procesado" color="success" /> }
+                  { document.status === 'UPLOADED' && <Chip label="Cargado" color="primary" variant="outlined" /> }
 
-                { document.status === 'PROCESSING' && <Chip label="Procesando" color="info" variant="outlined" /> }
+                  { document.status === 'PROCESSED' && <Chip label="Procesado" color="success" /> }
 
-                { document.status === 'ERROR' && <Chip label="Error" color="error" /> }
+                  { document.status === 'PROCESSING' && <Chip label="Procesando" color="info" variant="outlined" /> }
+
+                  { document.status === 'ERROR' && <Chip label="Error" color="error" /> }
+                
+                </Box>
+
+              }
+
+              { usuario &&
               
-              </Box>
+                <Button sx={{ ml: 1 }} onClick={() => handleOpenFile(document.id) }>View</Button>
 
-              <Button sx={{ ml: 1 }} onClick={() => handleOpenFile(document.id) }>View</Button>
+              }
 
             </Box>
 

@@ -5,7 +5,7 @@ from app.api.api import router as api_router
 from app.db.database import engine
 import app.models.db_models as models
 from app.errors.file_errors import FileNotFoundError, FileTooLargeError, FileExtensionNotAllowedError
-from app.errors.account_errors import InvalidEmailError, PasswordToShortError, UserAlreadyExistsError, InvalidPasswordError, UserNotFoundError, InvalidAccessTokenError
+from app.errors.account_errors import InvalidEmailError, PasswordToShortError, UserAlreadyExistsError, InvalidPasswordError, UserNotFoundError, InvalidAccessTokenError, InvalidRefreshTokenError
 from app.errors.repository_errors import EntityNotFoundError
 
 models.Base.metadata.create_all(bind=engine)
@@ -86,6 +86,14 @@ async def invalid_access_token_handler(request: Request, exc: InvalidAccessToken
     return JSONResponse(
         status_code=status.HTTP_401_UNAUTHORIZED,
         content= {"message":"Invalid access token error."},
+        headers={"WWW-Authenticate": "Bearer"}
+    )
+
+@app.exception_handler(InvalidRefreshTokenError)
+async def invalid_refresh_token_handler(request: Request, exc: InvalidRefreshTokenError):
+    return JSONResponse(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        content= {"message":"Invalid refresh token error."},
         headers={"WWW-Authenticate": "Bearer"}
     )
 

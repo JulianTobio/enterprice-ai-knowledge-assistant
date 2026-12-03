@@ -1,16 +1,18 @@
 'use client'
-import { Box, Button, ButtonGroup, Menu, MenuItem, Stack, TextField } from "@mui/material";
+
+import { Box, Button, ButtonGroup, Menu, MenuItem, Stack, TextField, Tooltip } from "@mui/material";
 import { Settings } from '@mui/icons-material';
 import { SubmitEvent, useEffect, useState } from 'react';
 import { IAssistanceQuery } from "@/interfaces/IAssistanceQuery";
-import { IAssistanceResponse } from "@/interfaces/IAssistantResponse";
+import { IAssistantResponse } from "@/interfaces/IAssistantResponse";
 import ChatCard from "@/components/chat/chatCard";
 import ChatCardSkeleton from "@/components/chat/chatCardSkeleton";
 import { useSendRequest } from "@/hooks/chatHooks";
+import { useAuth } from "@/context/authContext";
 
 interface IUserQuery {
   query: IAssistanceQuery,
-  response: IAssistanceResponse
+  response: IAssistantResponse
 }
 
 export default function Home() {
@@ -19,6 +21,7 @@ export default function Home() {
   const [ searchAnchorEl, setSearchAnchorEl ] = useState<null | HTMLElement>(null);
   const [ ragSearch, setRagSearch ] = useState<boolean>(false);
   const { sendRequest, isLoading: processingRequest, data: response, request } = useSendRequest();
+  const { usuario } = useAuth();
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     // Prevents page reload
@@ -42,7 +45,7 @@ export default function Home() {
     setSearchAnchorEl(null);
   }
 
-  const addUserQuery = (requestResponse: IAssistanceResponse) => {
+  const addUserQuery = (requestResponse: IAssistantResponse) => {
     if (request) {
       setQueries([...queries, {
         query: request,
@@ -77,13 +80,31 @@ export default function Home() {
           <Box sx={{ display: "flex", marginTop: 1 }}>
             <div style={{ marginLeft: "auto" }}></div>
             <ButtonGroup>
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={processingRequest}
-                sx={{ width: 120 }}
-                >{`${ragSearch ? 'Buscar' : 'Preguntar'}`}
-              </Button>
+
+              { usuario ?
+                
+                <Button
+                  type="submit"
+                  variant="contained"
+                  disabled={processingRequest}
+                  sx={{ width: 120 }}
+                  >{`${ragSearch ? 'Buscar' : 'Preguntar'}`}
+                </Button>
+
+              :
+                <Tooltip title="Debe iniciar sesión para realizar consultas.">
+                  <span>
+                    <Button
+                      type="submit"
+                      variant="contained"
+                      disabled={true}
+                      sx={{ width: 120 }}
+                      >{`${ragSearch ? 'Buscar' : 'Preguntar'}`}
+                    </Button>
+                  </span>
+                </Tooltip>
+              
+              }
               <Button
                 size="small"
                 aria-label="seleccione el tipo de busqueda"

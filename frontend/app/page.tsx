@@ -69,7 +69,7 @@ export default function Home() {
           <TextField
             id="search-bar"
             variant="outlined"
-            placeholder="Entre un texto para buscar en sus documentos."
+            placeholder="Entre un texto para preguntar a un agente o buscar en sus documentos."
             size="medium"
             multiline
             rows={4}

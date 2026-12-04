@@ -2,8 +2,13 @@
 
 import { IUsuario } from "@/interfaces/IUsuario";
 import { IUsuarioRegister } from "@/interfaces/IUsuarioRegister";
+import { apiFetch } from "@/lib/apiFetch";
+import { cookies } from "next/headers";
+import { jwtDecode } from 'jwt-decode';
+import { IUsuarioAutenticado } from "@/interfaces/IUsuarioAutenticado";
+import { IAuthTokens } from "@/interfaces/IAuthTokens";
 
-export async function loguinUser(form: FormData): Promise<string> {
+export async function loguinUser(form: FormData): Promise<void> {
   const response = await fetch(`${process.env.CHAT_API_URL}/api/accounts/token`, {
     method: 'POST',
     body: form
@@ -11,36 +16,106 @@ export async function loguinUser(form: FormData): Promise<string> {
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.message);
+    console.error('Error al iniciar sesión:', error);
   }
 
-  const data = await response.json();
+  const data: IAuthTokens = await response.json();
+  
+  const cookieStore = await cookies();
 
-  return data.access_token
+  cookieStore.set(
+    "accessToken",
+    data.access_token,
+    {
+      httpOnly: true,
+      secure: true,
+      sameSite: "strict",
+      path: "/"
+    }
+  );
+
+  cookieStore.set(
+    "refreshToken",
+    data.refresh_token,
+    {
+      httpOnly: true,
+      secure: true,
+      sameSite: "strict",
+      path: "/",
+    }
+  );
+
+  return;
 }
 
-export async function getMeInfo(token: string): Promise<IUsuario> {
-  const response = await fetch(`${process.env.CHAT_API_URL}/api/accounts/users/me`, {
-    method: 'GET',
+export async function refreshToken(): Promise<string | null> {
+
+  const cookieStore = await cookies();
+
+  const refreshToken = cookieStore.get("refreshToken")?.value;
+  
+  const response = await fetch(`${process.env.CHAT_API_URL}/api/accounts/refresh`, {
+    method: 'POST',
     headers: {
-      "Authorization": `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
+      "Authorization": `Bearer ${refreshToken}`,
+    }
   });
 
   if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.detail);
+    return null;
+  }
+
+  const data: IAuthTokens = await response.json();
+
+  cookieStore.set(
+    "accessToken",
+    data.access_token,
+    {
+      httpOnly: true,
+      secure: true,
+      sameSite: "strict",
+      path: "/"
+    }
+  );
+
+  cookieStore.set(
+    "refreshToken",
+    data.refresh_token,
+    {
+      httpOnly: true,
+      secure: true,
+      sameSite: "strict",
+      path: "/",
+    }
+  );
+
+  return data.access_token;
+}
+
+export async function getMeInfo(): Promise<IUsuarioAutenticado | null> {
+  const response = await apiFetch(`${process.env.CHAT_API_URL}/api/accounts/users/me`, {
+    method: 'GET',
+  });
+
+  if (!response.ok) {
+    return null;
   }
 
   const data = await response.json();
+
+  const cookieStore = await cookies();
+  const token = cookieStore.get("accessToken")?.value;
+  if (token) {
+    const decoded: any = jwtDecode(token);
+    data.isAdmin = decoded.roles.includes('admin');
+  }
 
   return data
 }
 
 export async function registerUser(user: IUsuarioRegister): Promise<IUsuario> {
   
-  const response = await fetch(`${process.env.CHAT_API_URL}/api/accounts/register`, {
+  const response = await apiFetch(`${process.env.CHAT_API_URL}/api/accounts/register`, {
     method: 'POST',
     body: JSON.stringify(user),
     headers: {
@@ -55,4 +130,10 @@ export async function registerUser(user: IUsuarioRegister): Promise<IUsuario> {
 
   const data = await response.json();
   return data;
+}
+
+export async function logoutUser(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete("accessToken");
+  cookieStore.delete("refreshToken");
 }

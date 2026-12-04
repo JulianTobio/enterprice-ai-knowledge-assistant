@@ -9,7 +9,7 @@ import Link from "next/link";
 
 export default function LoginPage() {
 
-  const { login: loginUser, isLoading: isLogging, data: token, error: loginError } = useLoginUser();
+  const { login: loginUser, isLoading: isLogging, logedIn, error: loginError } = useLoginUser();
   const { login } = useAuth();
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
@@ -21,11 +21,11 @@ export default function LoginPage() {
   };
 
   useEffect(() => {
-    if (token) {
-      login(token);
+    if (logedIn) {
+      login();
       redirect("/");
     }
-  }, [token]);
+  }, [logedIn]);
 
   useEffect(() => {
     if (loginError) {

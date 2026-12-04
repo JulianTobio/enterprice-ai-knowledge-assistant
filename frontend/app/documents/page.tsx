@@ -78,7 +78,8 @@ export default function Documents() {
           sx={{ minWidth: '3rem', marginLeft: 'auto', padding: '8px', '& > span': { margin: 0 } }}
           size='medium'
           onClick={refresh}
-          startIcon={ <Refresh  /> } />
+          startIcon={ <Refresh  /> } 
+        />
 
         { isAdmin &&
 
@@ -123,27 +124,31 @@ export default function Documents() {
 
               <Typography sx={{ ml: 1 }} variant="subtitle1">{document.file_name}</Typography>
 
-              { isAdmin &&
+              <Box sx={{ marginLeft: 'auto' }}>
 
-                <Box sx={{ marginLeft: 'auto' }}>
+                { isAdmin &&
 
-                  { document.status === 'UPLOADED' && <Chip label="Cargado" color="primary" variant="outlined" /> }
+                  <Box>
 
-                  { document.status === 'PROCESSED' && <Chip label="Procesado" color="success" /> }
+                    { document.status === 'UPLOADED' && <Chip label="Cargado" color="primary" variant="outlined" /> }
 
-                  { document.status === 'PROCESSING' && <Chip label="Procesando" color="info" variant="outlined" /> }
+                    { document.status === 'PROCESSED' && <Chip label="Procesado" color="success" /> }
 
-                  { document.status === 'ERROR' && <Chip label="Error" color="error" /> }
+                    { document.status === 'PROCESSING' && <Chip label="Procesando" color="info" variant="outlined" /> }
+
+                    { document.status === 'ERROR' && <Chip label="Error" color="error" /> }
+                  
+                  </Box>
+
+                }
+
+                { usuario &&
                 
-                </Box>
+                  <Button sx={{ ml: 1 }} onClick={() => handleOpenFile(document.id) }>View</Button>
 
-              }
+                }
 
-              { usuario &&
-              
-                <Button sx={{ ml: 1 }} onClick={() => handleOpenFile(document.id) }>View</Button>
-
-              }
+              </Box>
 
             </Box>
 

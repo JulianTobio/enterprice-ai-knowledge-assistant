@@ -5,18 +5,19 @@ import { useState } from "react";
 
 export const useLoginUser = () => {
   const [ isLoading, setIsLoading ] = useState(false);
-  const [ data, setData ] = useState<string | null>(null);
+  const [ logedIn, setLoggedIn ] = useState(false);
   const [ error, setError ] = useState<string | null>(null);
 
   const login = async (form: FormData) => {
     setIsLoading(true);
 
     try {
-      const response = await loguinUser(form);
-
-      setData(response);
+      await loguinUser(form);
+      setLoggedIn(true);
       setIsLoading(false);
     } catch (error) {
+      setLoggedIn(false);
+
       if (error instanceof Error) {
         setError(error.message)
       } else {
@@ -27,7 +28,7 @@ export const useLoginUser = () => {
     }
   }
 
-  return { login, isLoading, data, error }
+  return { login, logedIn, isLoading, error }
 }
 
 export const useGetMe = () => {
@@ -35,11 +36,11 @@ export const useGetMe = () => {
   const [ data, setData ] = useState<IUsuario | null>(null);
   const [ error, setError ] = useState<string | null>(null);
 
-  const getMe = async (token: string) => {
+  const getMe = async () => {
     setIsLoading(true);
 
     try {
-      const response = await getMeInfo(token);
+      const response = await getMeInfo();
 
       setData(response);
       setIsLoading(false);

@@ -2,15 +2,13 @@
 
 import { createContext, useContext, useEffect, ReactNode, useState } from 'react';
 import { IUsuario } from '@/interfaces/IUsuario';
-import { getMeInfo } from '@/services/accountService';
-import { jwtDecode } from 'jwt-decode';
+import { getMeInfo, logoutUser } from '@/services/accountService';
 
 type AuthContextType = {
   usuario: IUsuario | null;
-  token: string | null;
   isAdmin: boolean;
   isLoading: boolean;
-  login: (token: string) => void;
+  login: () => void;
   logout: () => void;
 }
 
@@ -18,57 +16,40 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [ usuario, setUsuario ] = useState<IUsuario | null>(null);
-  const [ token, setToken ] = useState<string | null>(null);
   const [ isAdmin, setIsAdmin ] = useState<boolean>(false);
   const [ isLoading, setIsLoading] = useState<boolean>(true);
 
-  useEffect(() => {
-    const storedAuth = localStorage.getItem('auth_session');
-    if (storedAuth) {
-      const parsedAuth = JSON.parse(storedAuth);
-      setToken(parsedAuth.token)
+  const loadMeInfo = async () => {
+    const user = await getMeInfo();
+    
+    if (user) {
+      setUsuario(user);
+      setIsAdmin(user.isAdmin);
+      setIsLoading(false)
     } else {
       setIsLoading(false);
+      setIsAdmin(false);
+      setUsuario(null);
     }
-
-    console.log('cargo de local storage')
-  }, []);
+  }
 
   useEffect(() => {
-    const loadMeInfo = async (token: string) => {
-      try {
-        const decoded = jwtDecode<{ roles: string[] }>(token);
-        const user = await getMeInfo(token);
-        setUsuario(user);
-        setIsAdmin(decoded.roles.includes('admin'));
-        setIsLoading(false)
-      } catch (error) {
-        setIsLoading(false);
-        setIsAdmin(false);
-        logout();
-      }
-    }
+    loadMeInfo();
+  }, []);
 
-    if (token) {
-      loadMeInfo(token);
-    } else {
-      setUsuario(null);
-      setIsAdmin(false);
-    }
-  }, [token]);
-
-  const login = (token: string) => {
-    localStorage.setItem('auth_session', JSON.stringify({ token: token }));
-    setToken(token);
+  const login = () => {
+    loadMeInfo();
   };
 
   const logout = () => {
-    localStorage.removeItem('auth_session');
-    setToken(null);
+    logoutUser().then(() => {
+      setUsuario(null);
+      setIsAdmin(false);
+    });
   };
 
   return (
-    <AuthContext value={{ usuario, token, isAdmin, isLoading, login, logout}}>{children}</AuthContext>
+    <AuthContext value={{ usuario, isAdmin, isLoading, login, logout}}>{children}</AuthContext>
   );
 };
 

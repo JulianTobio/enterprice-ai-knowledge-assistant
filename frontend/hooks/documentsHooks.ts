@@ -1,7 +1,6 @@
 import { IRagDocument } from "@/interfaces/IRagDocument";
 import { useState } from "react";
 import { loadFiles, downloadFile, uploadFile } from "@/services/fileServices";
-import { useAuth } from "@/context/authContext";
 
 export const useLoadDocuments = () => {
   const [ isLoading, setIsLoading ] = useState(false);
@@ -22,12 +21,11 @@ export const useLoadDocuments = () => {
 export const useDownloadDocument = () => {
   const [ isLoading, setIsLoading ] = useState(false);
   const [ data, setData ] = useState<Blob | null>(null);
-  const { token } = useAuth();
 
   const downloadDocument = async (id: number) => {
     setIsLoading(true);
 
-    const response = await downloadFile(id, token ?? "");
+    const response = await downloadFile(id);
 
     setData(response);
     setIsLoading(false);
@@ -39,12 +37,11 @@ export const useDownloadDocument = () => {
 export const useUploadDocument = () => {
   const [ isLoading, setIsLoading ] = useState(false);
   const [ data, setData ] = useState<IRagDocument | null>(null);
-  const { token } = useAuth();
 
   const uploadDocument = async (files: FileList) => {
     setIsLoading(true);
 
-    const response = await uploadFile(files, token ?? "");
+    const response = await uploadFile(files);
 
     setData(response);
     setIsLoading(false);

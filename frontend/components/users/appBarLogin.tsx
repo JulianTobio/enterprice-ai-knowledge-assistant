@@ -1,6 +1,6 @@
 'use client'
 
-import { Avatar, Box, Button, Menu, MenuItem, Typography } from "@mui/material"
+import { Avatar, Box, Button, Menu, MenuItem, Skeleton, Stack, Typography } from "@mui/material"
 import { useState } from "react"
 import { useAuth } from "@/context/authContext";
 import { redirect } from 'next/navigation'
@@ -9,7 +9,7 @@ import Link from 'next/link';
 export default function AppBarLogin() {
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const { usuario: currentUser, logout } = useAuth();
+  const { usuario: currentUser, logout, isLoading } = useAuth();
   
   const openMenu = Boolean(anchorEl);
 
@@ -22,7 +22,14 @@ export default function AppBarLogin() {
   return(
     <Box>
 
-      {currentUser ?
+      {isLoading &&
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+          <Skeleton variant="rectangular" width={40} height={40} />
+          <Skeleton variant="rectangular" width={80} height={30} />
+        </Stack> 
+      }
+
+      {!isLoading && currentUser &&
         <Button
           variant="text"
           startIcon={
@@ -33,7 +40,9 @@ export default function AppBarLogin() {
         >
           <Typography sx={{ textTransform: 'none', fontSize: '1.2rem' }}>{currentUser.name}</Typography>
         </Button>
-      :
+      }
+
+      {!isLoading && !currentUser &&
         <Button variant="contained" disableElevation component={Link} href="/login">Iniciar Sesion</Button>
       }
 

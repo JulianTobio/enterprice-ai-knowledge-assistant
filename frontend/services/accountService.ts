@@ -16,7 +16,7 @@ export async function loguinUser(form: FormData): Promise<void> {
 
   if (!response.ok) {
     const error = await response.json();
-    console.error('Error al iniciar sesión:', error);
+    throw Error(error.message)
   }
 
   const data: IAuthTokens = await response.json();
@@ -93,7 +93,7 @@ export async function refreshToken(): Promise<string | null> {
 }
 
 export async function getMeInfo(): Promise<IUsuarioAutenticado | null> {
-  const response = await apiFetch(`${process.env.CHAT_API_URL}/api/accounts/users/me`, {
+  const response = await apiFetch('accounts/users/me', {
     method: 'GET',
   });
 
@@ -115,7 +115,7 @@ export async function getMeInfo(): Promise<IUsuarioAutenticado | null> {
 
 export async function registerUser(user: IUsuarioRegister): Promise<IUsuario> {
   
-  const response = await apiFetch(`${process.env.CHAT_API_URL}/api/accounts/register`, {
+  const response = await apiFetch('accounts/register', {
     method: 'POST',
     body: JSON.stringify(user),
     headers: {
@@ -134,6 +134,22 @@ export async function registerUser(user: IUsuarioRegister): Promise<IUsuario> {
 
 export async function logoutUser(): Promise<void> {
   const cookieStore = await cookies();
+
+  const refreshToken = cookieStore.get("refreshToken")?.value;
+  
+  const response = await fetch(`${process.env.CHAT_API_URL}/api/accounts/logout`, {
+    method: 'POST',
+    headers: {
+      "Authorization": `Bearer ${refreshToken}`,
+    }
+  });
+
+  if (!response.ok) {
+    return;
+  }
+  
   cookieStore.delete("accessToken");
   cookieStore.delete("refreshToken");
+
+  return;
 }

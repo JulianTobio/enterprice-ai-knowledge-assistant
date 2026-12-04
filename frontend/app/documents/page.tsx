@@ -124,7 +124,7 @@ export default function Documents() {
 
               <Typography sx={{ ml: 1 }} variant="subtitle1">{document.file_name}</Typography>
 
-              <Box sx={{ marginLeft: 'auto' }}>
+              <Stack direction="row" spacing={1} sx={{ marginLeft: 'auto' }}>
 
                 { isAdmin &&
 
@@ -144,11 +144,11 @@ export default function Documents() {
 
                 { usuario &&
                 
-                  <Button sx={{ ml: 1 }} onClick={() => handleOpenFile(document.id) }>View</Button>
+                  <Button onClick={() => handleOpenFile(document.id) }>View</Button>
 
                 }
 
-              </Box>
+              </Stack>
 
             </Box>
 

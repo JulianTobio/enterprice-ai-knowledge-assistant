@@ -17,7 +17,7 @@ class RefreshTokenService:
         session_key = self.get_session_key(token_hash)
         return self.db.exists(session_key) == 1
 
-    def delete_refresh_token(self, refresh_token: str):
+    def delete_refresh_token(self, refresh_token: str) -> int:
         token_hash = hashlib.sha256(refresh_token.encode("utf-8")).hexdigest()
         session_key = self.get_session_key(token_hash)
-        self.db.delete(session_key)
+        return self.db.delete(session_key)

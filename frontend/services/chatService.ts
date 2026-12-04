@@ -14,7 +14,7 @@ export async function sendRequest(request: IAssistanceQuery): Promise<IAssistant
 
 async function sendChatRequest(request: IAssistanceQuery): Promise<IAssistantResponse> {
   
-  const response = await apiFetch(`${process.env.CHAT_API_URL}/api/chat`, {
+  const response = await apiFetch('chat', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -38,7 +38,7 @@ async function sendChatRequest(request: IAssistanceQuery): Promise<IAssistantRes
 
 async function sendRagRequest(request: IAssistanceQuery): Promise<IAssistantResponse> {
   
-  const response = await apiFetch(`${process.env.CHAT_API_URL}/api/chat/rag`, {
+  const response = await apiFetch('chat/rag', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'

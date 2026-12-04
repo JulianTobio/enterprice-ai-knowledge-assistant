@@ -124,6 +124,16 @@ async def refresh_token(
         token_type="bearer"
     )
 
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout(
+    token : Annotated[str, Depends(oauth2_scheme)],
+    _: Annotated[TokenData, Depends(get_data_from_refresh_token)],
+    refreshTokenService: UserRefreshTokenServiceDep
+):
+    
+    refreshTokenService.delete_refresh_token(token)
+    return 
+
 @router.get("/users/me/", status_code=status.HTTP_200_OK, response_model=UserAccountResponse)
 async def read_users_me(
     current_user: Annotated[TokenData, Depends(get_data_from_access_token)],

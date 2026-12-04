@@ -3,6 +3,8 @@
 import { cookies } from "next/headers";
 import { refreshToken } from "@/services/accountService";
 
+const baseApiUrl = `${process.env.CHAT_API_URL}/api/`;
+
 export async function apiFetch(
   endpoint: string,
   options: RequestInit = {}
@@ -23,7 +25,7 @@ export async function apiFetch(
     );
   }
 
-  let response = await fetch(endpoint, {
+  let response = await fetch(`${baseApiUrl}${endpoint}`, {
     ...options,
     headers,
   });
@@ -41,7 +43,7 @@ export async function apiFetch(
     );
   }
 
-  response = await fetch(endpoint, {
+  response = await fetch(`${baseApiUrl}${endpoint}`, {
     ...options,
     headers,
   });

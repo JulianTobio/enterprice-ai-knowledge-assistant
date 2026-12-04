@@ -1,6 +1,7 @@
 import { IUsuario } from "@/interfaces/IUsuario";
+import { IUsuarioAutenticado } from "@/interfaces/IUsuarioAutenticado";
 import { IUsuarioRegister } from "@/interfaces/IUsuarioRegister";
-import { loguinUser, getMeInfo, registerUser } from "@/services/accountService";
+import { loguinUser, getMeInfo, registerUser, logoutUser } from "@/services/accountService";
 import { useState } from "react";
 
 export const useLoginUser = () => {
@@ -33,24 +34,18 @@ export const useLoginUser = () => {
 
 export const useGetMe = () => {
   const [ isLoading, setIsLoading ] = useState(false);
-  const [ data, setData ] = useState<IUsuario | null>(null);
+  const [ data, setData ] = useState<IUsuarioAutenticado | null>(null);
   const [ error, setError ] = useState<string | null>(null);
 
   const getMe = async () => {
     setIsLoading(true);
-
-    try {
-      const response = await getMeInfo();
-
-      setData(response);
+    
+    const usuario = await getMeInfo();
+    if (usuario) {
+      setData(usuario);
       setIsLoading(false);
-    } catch (error) {
-      if (error instanceof Error) {
-        setError(error.message)
-      } else {
-        setError("Loguin error")
-      }
-      
+    } else {
+      setError('No se pudo cargar el usuario.');
       setIsLoading(false);
     }
   }
@@ -83,4 +78,23 @@ export const useRegisterUser = () => {
   }
 
   return { register, isLoading, data, error }
+}
+
+export const useLogoutUser = () => {
+  const [ isLoading, setIsLoading ] = useState(false);
+  const [ error, setError ] = useState<string | null>(null);
+
+  const logout = async () => {
+    setIsLoading(true);
+
+    try {
+      await logoutUser();
+      setIsLoading(false);
+    } catch (error) {
+      setError('Error al cerrar sesion');
+      setIsLoading(false);
+    }
+  }
+
+  return { logout, isLoading, error }
 }

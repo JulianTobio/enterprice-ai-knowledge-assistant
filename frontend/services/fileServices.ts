@@ -4,7 +4,7 @@ import { IRagDocument } from "@/interfaces/IRagDocument";
 import { apiFetch } from "@/lib/apiFetch";
 
 export async function loadFiles(): Promise<IRagDocument []> {
-  const response = await apiFetch(`${process.env.CHAT_API_URL}/api/files/`, {
+  const response = await apiFetch('files', {
     method: 'GET'
   });
 
@@ -25,7 +25,7 @@ export async function uploadFile(files: FileList): Promise<IRagDocument> {
   const formData = new FormData();
   formData.append('file', files[0]);
   
-  const response = await apiFetch(`${process.env.CHAT_API_URL}/api/files/upload`, {
+  const response = await apiFetch('files/upload', {
     method: 'POST',
     body: formData
   });
@@ -41,7 +41,7 @@ export async function uploadFile(files: FileList): Promise<IRagDocument> {
 
 export async function downloadFile(file_id: number): Promise<Blob> {
   
-  const response = await apiFetch(`${process.env.CHAT_API_URL}/api/files/download?file_id=${file_id}`, {
+  const response = await apiFetch(`files/download?file_id=${file_id}`, {
     method: 'GET'
   });
 

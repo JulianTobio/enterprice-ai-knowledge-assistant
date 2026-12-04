@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, ReactNode, useState } from 'react';
 import { IUsuario } from '@/interfaces/IUsuario';
-import { getMeInfo, logoutUser } from '@/services/accountService';
+import { useGetMe, useLogoutUser } from '@/hooks/accountsHook';
 
 type AuthContextType = {
   usuario: IUsuario | null;
@@ -18,27 +18,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ usuario, setUsuario ] = useState<IUsuario | null>(null);
   const [ isAdmin, setIsAdmin ] = useState<boolean>(false);
   const [ isLoading, setIsLoading] = useState<boolean>(true);
+  const { getMe, data: user, error: getMeError } = useGetMe();
+  const { logout: logoutUser } = useLogoutUser();
 
-  const loadMeInfo = async () => {
-    const user = await getMeInfo();
-    
+  useEffect(() => {
     if (user) {
-      setUsuario(user);
+      setUsuario({...user});
       setIsAdmin(user.isAdmin);
-      setIsLoading(false)
-    } else {
+      setIsLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (getMeError) {
       setIsLoading(false);
       setIsAdmin(false);
       setUsuario(null);
     }
-  }
+  }, [getMeError]);
 
   useEffect(() => {
-    loadMeInfo();
+    getMe();
   }, []);
 
   const login = () => {
-    loadMeInfo();
+    getMe();
   };
 
   const logout = () => {
